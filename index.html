@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex" />
+    <title>Saborea</title>
+    <link rel="icon" href="logo.png" />
+    <style>
+      :root {
+        --primary: #2f3e2e;
+        --bg: #faf6ef;
+        --surface: #ffffff;
+        --accent: #d9734e;
+        --accent-dark: #b85a37;
+        --text: #2e2e2c;
+        --muted: #6c6a63;
+        --border: #e5ddcc;
+        --success: #3e6b3a;
+        --danger: #a8432b;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 16px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      }
+      main { width: 100%; max-width: 420px; text-align: center; }
+      .logo { width: 96px; height: 96px; border-radius: 24px; display: block; margin: 0 auto 16px; }
+      .brand { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; color: var(--primary); margin: 0 0 24px; }
+      .brand span { color: var(--accent); }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 32px 24px;
+        box-shadow: 0 4px 12px rgba(47, 62, 46, 0.08);
+      }
+      .badge {
+        width: 56px; height: 56px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        margin: 0 auto 16px; font-size: 28px; font-weight: 800; color: #fff;
+      }
+      .badge.ok { background: var(--success); }
+      .badge.err { background: var(--danger); }
+      .badge.info { background: var(--accent); }
+      h1 { font-size: 24px; line-height: 30px; margin: 0 0 12px; }
+      p { font-size: 15px; line-height: 23px; color: var(--muted); margin: 0; }
+      .hint { margin-top: 20px; font-size: 13px; line-height: 20px; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img class="logo" src="logo.png" alt="" width="96" height="96" />
+      <p class="brand">Saborea<span>.</span></p>
+
+      <section class="card" id="ok" hidden>
+        <div class="badge ok" aria-hidden="true">✓</div>
+        <h1>¡Cuenta confirmada!</h1>
+        <p>Ya puedes volver a la app de Saborea e iniciar sesión con tu correo y contraseña.</p>
+        <p class="hint">Puedes cerrar esta ventana.</p>
+      </section>
+
+      <section class="card" id="error" hidden>
+        <div class="badge err" aria-hidden="true">!</div>
+        <h1>El enlace no funcionó</h1>
+        <p id="error-text">Es posible que el enlace haya vencido o que ya lo hayas usado.</p>
+        <p class="hint">Si ya confirmaste tu cuenta, inicia sesión en la app. Si no, regístrate de nuevo para recibir otro correo.</p>
+      </section>
+
+      <section class="card" id="home">
+        <div class="badge info" aria-hidden="true">★</div>
+        <h1>Descubre los mejores platos cerca tuyo</h1>
+        <p>Saborea te ayuda a encontrar qué pedir en cada lugar, sumar puntos y canjear recompensas.</p>
+      </section>
+    </main>
+
+    <script>
+      // Supabase redirects here after the email link. Success: #access_token=...&type=signup.
+      // Failure: #error=...&error_code=otp_expired (or the same in the query string).
+      (function () {
+        var hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+        var query = new URLSearchParams(window.location.search);
+        var get = function (key) { return hash.get(key) || query.get(key); };
+
+        var show = function (id) {
+          ['ok', 'error', 'home'].forEach(function (s) {
+            document.getElementById(s).hidden = s !== id;
+          });
+        };
+
+        if (get('error') || get('error_code')) {
+          if (get('error_code') === 'otp_expired') {
+            document.getElementById('error-text').textContent =
+              'El enlace venció o ya fue usado.';
+          }
+          show('error');
+        } else if (get('access_token') || get('code') || get('type')) {
+          show('ok');
+        }
+
+        // Never leave session tokens in the address bar or browser history.
+        if (window.location.hash || window.location.search) {
+          window.history.replaceState(null, '', window.location.pathname);
+        }
+      })();
+    </script>
+  </body>
+</html>
